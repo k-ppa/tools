@@ -9,5 +9,12 @@ wheels/
 # Virtual environments
 .venv
 
+# Ruff-generated files
+.ruff_cache/
+
 # Sublime stuff
 *.sublime-workspace
+
+# Config files (created by the program)
+**/config.json
+
