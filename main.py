@@ -3,6 +3,7 @@ from pathlib import Path
 import webview
 
 import gui
+import gui.core
 
 gui_files = Path(__file__).parent / "gui"
 home = gui_files / "index.html"
@@ -39,6 +40,7 @@ def on_maximize(maximized: bool = True):
 class Api:
     def __init__(self):
         self.gui = gui
+        self.core = gui.core
 
     def minimize(self):
         window.minimize()  # ty: ignore[missing-union-attribute]
