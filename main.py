@@ -1,5 +1,3 @@
-# TODO: Get color palette from internet and use it
-
 from pathlib import Path
 
 import webview
@@ -7,11 +5,10 @@ import webview
 gui_files = Path(__file__).parent / "gui"
 home = gui_files / "index.html"
 home_icon = gui_files / "icons" / "house.svg"
-theme_icon = gui_files / "icons" / "palette.svg"
 logo = gui_files / "icons" / "tool-case.svg"
 
 state = {"min": False, "max": False}
-print("Loading...", end="", flush=True)
+print("Loading...", end="\r", flush=True)
 
 
 def on_minimize():
@@ -55,25 +52,26 @@ class Api:
         print("Close function ran")
 
 
-api = Api()
+js_api = Api()
 window = webview.create_window(
     title="tools",
     url=str(home),
-    js_api=api,
+    js_api=js_api,
     frameless=True,
     easy_drag=False,
     resizable=True,
     transparent=False,  # I don't think this is supported on windows
     text_select=False,  # Causes some wierd stuff when dragging the window
+    # with `frameless=True`
     draggable=False,  # Enable this to drag and drop files
     # (needs some other complex functions for `draggable` to work)
 )
 if window is None:
     raise RuntimeError("Failed to create WebView window")
 
-window.events.before_show += lambda: print("\rGUI Loading...", end="")
+window.events.before_show += lambda: print("GUI Loading...", end="\r")
 window.events.loaded += lambda: print(
-    "\rGUI opened in another window",
+    "GUI opened in another window",
     "\nPress the close button in the GUI, press 'Ctrl'+'C' in this terminal",
     "or close this terminal to end the program\n",
     flush=True,
