@@ -3,6 +3,10 @@
 import json
 from pathlib import Path
 
+from webview import Window
+
+window: Window | None = None
+
 
 def load_config(file: str) -> dict[str, str | dict]:
     """Loads the saved config from `config.json`

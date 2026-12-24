@@ -3,42 +3,28 @@ from pathlib import Path
 import webview
 
 import gui
+from gui import core
 
 gui_files = Path(__file__).parent / "gui"
 home = gui_files / "index.html"
-home_icon = gui_files / "icons" / "house.svg"
 logo = gui_files / "icons" / "tool-case.svg"
 
-state = {"min": False, "max": False}
+state = gui.state
 print("Loading...", end="\r", flush=True)
 
 
-def on_minimize():
-    state["min"] = True
-    window.evaluate_js('max.firstElementChild.src = "../../icons/maximize.svg";')  # ty: ignore[missing-union-attribute]
-    print("Minimized")
+def on_maximize():
+    state["max"] = True
 
 
-def on_maximize(maximized: bool = True):
-    if maximized:
-        state["max"] = True
-        window.evaluate_js('max.firstElementChild.src = "../../icons/minimize.svg";')  # ty: ignore[missing-union-attribute]
-        print("Maximized")
-    else:
-        state["max"] = False
-        if not state["min"]:
-            window.evaluate_js(  # ty: ignore[missing-union-attribute]
-                'max.firstElementChild.src = "../../icons/maximize.svg";'
-            )
-            print("Restored from maximized")
-        else:
-            print("Restored from minimized")
-    state["min"] = False
+def on_restore():
+    state["max"] = False
 
 
 class Api:
     def __init__(self):
         self.gui = gui
+        self.core = core
 
     def minimize(self):
         window.minimize()  # ty: ignore[missing-union-attribute]
@@ -58,6 +44,7 @@ class Api:
 
 
 js_api = Api()
+
 window = webview.create_window(
     title="tools",
     url=str(home),
@@ -74,16 +61,20 @@ window = webview.create_window(
 if window is None:
     raise RuntimeError("Failed to create WebView window")
 
+core.window = window  # For other files to access the window object
+
 window.events.before_show += lambda: print("GUI Loading...", end="\r")
-window.events.loaded += lambda: print(
+window.events.shown += lambda: print(
+    # don't use window.events.loaded as it prints this
+    # even when going to another page (clicking a link)
     "GUI opened in another window",
     "\nPress the close button in the GUI, press 'Ctrl'+'C' in this terminal",
     "or close this terminal to end the program\n",
     flush=True,
 )
 window.events.closed += lambda: print("Window destroyed")
-window.events.maximized += lambda: on_maximize()
-window.events.restored += lambda: on_maximize(False)
-window.events.minimized += lambda: on_minimize()
+window.events.maximized += on_maximize
+window.events.restored += on_restore
+
 webview.start(gui="qt", debug=False, icon=str(logo))
 print("WebView event loop ended")

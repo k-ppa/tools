@@ -9,6 +9,11 @@ browserText.textContent = navigator.userAgent;
 sizeText.innerHTML = `<u>Window's size:</u> ${outerWidth}px x ${outerHeight}px`;
 
 addEventListener("pywebviewready", () => {
+	console.log("hello from js");
+
+	console.log(pywebview.api);
+	pywebview.api.gui.setUp();
+
 	addEventListener("resize", () => {
 		sizeText.innerHTML =
 			`<u>Window's size:</u> ${outerWidth}px x ${outerHeight}px`;

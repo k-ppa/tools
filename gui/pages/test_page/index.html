@@ -1,0 +1,24 @@
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Testing js_api</title>
+</head>
+
+<body>
+	<button onclick="callPy()">Minimize through helper-python file</button>
+	<button onclick="mainPy()">Minimize through main.py</button>
+	<h2><a href="../../index.html">Home</a></h2>
+	<script>
+		function callPy() {
+			pywebview.api.gui.test_page.Min()
+		}
+
+		function mainPy() {
+			pywebview.api.minimize()
+		}
+	</script>
+</body>
+
+</html>
